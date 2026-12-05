@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>ClassFruit 隐私 Hosts</title>
+<style>
+  :root {
+    --bg: #080b0f;
+    --panel: rgba(18, 24, 32, .92);
+    --panel-2: rgba(24, 32, 42, .72);
+    --line: rgba(120, 150, 175, .16);
+    --text: #e8eef5;
+    --muted: #8b99a8;
+    --accent: #3ddc97;
+    --accent-2: #38bdf8;
+    --danger: #ff6b6b;
+    --warn: #fbbf24;
+    --shadow: 0 18px 50px rgba(0, 0, 0, .45);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    min-height: 100dvh;
+    color: var(--text);
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(61, 220, 151, .16), transparent 60%),
+      radial-gradient(700px 420px at -10% 20%, rgba(56, 189, 248, .12), transparent 60%),
+      var(--bg);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans SC", "PingFang SC", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  button, input { font: inherit; }
+  .wrap {
+    width: min(720px, 100%);
+    margin: 0 auto;
+    padding: calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+  }
+  .hero { display: flex; align-items: center; gap: 14px; padding: 6px 2px 20px; }
+  .logo {
+    width: 48px; height: 48px; flex: 0 0 auto; border-radius: 15px;
+    display: grid; place-items: center;
+    font-weight: 800; letter-spacing: .5px; color: #04110c;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 10px 30px rgba(61, 220, 151, .25);
+  }
+  .titles { min-width: 0; flex: 1; }
+  h1 { margin: 0; font-size: 20px; line-height: 1.2; letter-spacing: .2px; }
+  .sub { margin: 5px 0 0; color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge {
+    flex: 0 0 auto; padding: 6px 10px; border-radius: 999px;
+    font-size: 11px; color: var(--muted);
+    border: 1px solid var(--line); background: rgba(255,255,255,.03);
+  }
+  .badge.ok { color: var(--accent); border-color: rgba(61,220,151,.35); background: rgba(61,220,151,.08); }
+  .badge.bad { color: var(--warn); border-color: rgba(251,191,36,.3); background: rgba(251,191,36,.08); }
+  .banner {
+    margin: 0 0 14px; padding: 12px 14px; border-radius: 14px;
+    border: 1px solid rgba(251,191,36,.28); background: rgba(251,191,36,.08);
+    color: #fde68a; font-size: 13px; line-height: 1.5;
+  }
+  .hidden { display: none !important; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .stat {
+    padding: 14px 12px; border-radius: 16px; text-align: center;
+    background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow);
+  }
+  .stat .num { display: block; font-family: var(--mono); font-size: 24px; font-weight: 700; line-height: 1.1; }
+  .stat .label { display: block; margin-top: 6px; color: var(--muted); font-size: 11.5px; }
+  .card {
+    padding: 16px; border-radius: 20px;
+    background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow);
+  }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  h2 { margin: 0; font-size: 15px; letter-spacing: .2px; }
+  .pill { padding: 5px 10px; border-radius: 999px; font-size: 11px; border: 1px solid var(--line); color: var(--muted); }
+  .pill.ok { color: var(--accent); border-color: rgba(61,220,151,.35); background: rgba(61,220,151,.08); }
+  .pill.warn { color: var(--warn); border-color: rgba(251,191,36,.3); background: rgba(251,191,36,.08); }
+  .add-row { display: flex; gap: 9px; }
+  .add-row input {
+    flex: 1; min-width: 0; padding: 12px 14px; border-radius: 13px;
+    color: var(--text); background: rgba(4, 8, 12, .7);
+    border: 1px solid var(--line); outline: none;
+  }
+  .add-row input:focus { border-color: rgba(61,220,151,.55); box-shadow: 0 0 0 3px rgba(61,220,151,.1); }
+  .add-row input::placeholder { color: #5d6b7a; }
+  button {
+    border: 0; border-radius: 13px; padding: 12px 16px; cursor: pointer;
+    color: #04110c; font-weight: 700; background: linear-gradient(135deg, var(--accent), #6ee7b7);
+    transition: transform .06s ease, opacity .15s ease;
+  }
+  button:active { transform: scale(.98); }
+  button:disabled { opacity: .5; cursor: default; }
+  .hint { margin: 9px 2px 0; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+  .list { margin-top: 14px; display: grid; gap: 8px; }
+  .item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 12px; border-radius: 13px;
+    background: var(--panel-2); border: 1px solid var(--line);
+  }
+  .item .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; box-shadow: 0 0 10px rgba(61,220,151,.8); }
+  .item .domain { flex: 1; min-width: 0; font-family: var(--mono); font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+  .item .del {
+    flex: 0 0 auto; padding: 6px 10px; border-radius: 9px; font-size: 12px;
+    color: var(--danger); background: rgba(255,107,107,.08);
+    border: 1px solid rgba(255,107,107,.22);
+  }
+  .empty { padding: 18px 10px; text-align: center; color: var(--muted); font-size: 12.5px; }
+  .actions { display: flex; gap: 9px; margin-top: 14px; }
+  .ghost {
+    background: rgba(255,255,255,.04); color: var(--text);
+    border: 1px solid var(--line); font-weight: 600; padding: 10px 14px; font-size: 12.5px;
+  }
+  .ghost.danger { color: var(--danger); border-color: rgba(255,107,107,.22); background: rgba(255,107,107,.06); }
+  footer {
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px;
+    padding-top: 18px; color: #5d6b7a; font-size: 11.5px;
+  }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+    padding: 10px 16px; border-radius: 999px; font-size: 12.5px;
+    background: rgba(10, 16, 22, .95); border: 1px solid var(--line); color: var(--text);
+    box-shadow: var(--shadow); transition: .2s ease; max-width: calc(100vw - 32px);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.err { color: #fecaca; border-color: rgba(255,107,107,.35); }
+  @media (max-width: 420px) {
+    h1 { font-size: 18px; }
+    .stat .num { font-size: 21px; }
+    .badge { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="logo">CF</div>
+    <div class="titles">
+      <h1>ClassFruit 隐私 Hosts</h1>
+      <p class="sub">小米 / HyperOS · 云控 · 遥测 · 反诈拦截</p>
+    </div>
+    <span id="envBadge" class="badge">检测中</span>
+  </header>
+
+  <div id="banner" class="banner hidden"></div>
+
+  <section class="stats">
+    <div class="stat"><span id="statBase" class="num">–</span><span class="label">内置域名</span></div>
+    <div class="stat"><span id="statCustom" class="num">–</span><span class="label">自定义</span></div>
+    <div class="stat"><span id="statTotal" class="num">–</span><span class="label">合计</span></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>自定义拦截</h2>
+      <span id="mountPill" class="pill">未检测</span>
+    </div>
+    <form id="addForm" class="add-row" autocomplete="off">
+      <input id="domainInput" type="text" inputmode="url" spellcheck="false" autocapitalize="none" placeholder="例如 ads.example.com" aria-label="自定义域名">
+      <button id="addBtn" type="submit">添加</button>
+    </form>
+    <p class="hint">自动去掉 http://、路径和端口；保存后立即写入 hosts，无需重启。</p>
+    <div id="list" class="list"><div class="empty">正在读取…</div></div>
+    <div class="actions">
+      <button id="refreshBtn" class="ghost" type="button">刷新</button>
+      <button id="clearBtn" class="ghost danger" type="button">清空自定义</button>
+    </div>
+  </section>
+
+  <footer>
+    <a href="https://classfruit.cn" target="_blank" rel="noopener">classfruit.cn</a>
+    <span>·</span>
+    <span>仅拦截域名解析，不保证全链路隐身</span>
+  </footer>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var MODULE_ID = 'classfruit_privacy_hosts';
+  var MODULE_DIR = '/data/adb/modules/' + MODULE_ID;
+  var CTL = 'sh ' + MODULE_DIR + '/ctl.sh';
+  var busy = false;
+  var toastTimer = 0;
+
+  function $(sel) { return document.querySelector(sel); }
+
+  function hasKsu() {
+    return typeof window.ksu !== 'undefined' && window.ksu && typeof window.ksu.exec === 'function';
+  }
+
+  var cbSeq = 0;
+  function ksuExec(cmd) {
+    return new Promise(function (resolve, reject) {
+      if (!hasKsu()) { reject(new Error('请从 KernelSU / SukiSU 管理器打开')); return; }
+      var name = '__cf_ksu_cb_' + Date.now() + '_' + (cbSeq++);
+      window[name] = function (errno, stdout, stderr) {
+        try { delete window[name]; } catch (e) {}
+        resolve({ errno: errno, stdout: stdout || '', stderr: stderr || '' });
+      };
+      try {
+        window.ksu.exec(cmd, JSON.stringify({}), name);
+      } catch (e) {
+        try { delete window[name]; } catch (_) {}
+        reject(e);
+      }
+    });
+  }
+
+  function sh(cmd) {
+    return ksuExec(cmd).then(function (r) {
+      if (r.errno !== 0) {
+        throw new Error((r.stderr || r.stdout || '命令执行失败').trim());
+      }
+      return r.stdout;
+    });
+  }
+
+  function toast(msg, isError) {
+    var el = $('#toast');
+    el.textContent = msg;
+    el.className = 'toast show' + (isError ? ' err' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.className = 'toast'; }, 2400);
+  }
+
+  function normalizeDomain(raw) {
+    var d = String(raw || '').trim().toLowerCase();
+    d = d.replace(/^https?:\/\//, '');
+    d = d.split('/')[0].split(':')[0];
+    d = d.replace(/\.$/, '');
+    return d;
+  }
+
+  function validDomain(d) {
+    if (!d || d.length > 253) return false;
+    return /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/.test(d);
+  }
+
+  function setBusy(v) {
+    busy = v;
+    $('#addBtn').disabled = v;
+    $('#refreshBtn').disabled = v;
+    $('#clearBtn').disabled = v;
+    $('#domainInput').disabled = v;
+    document.querySelectorAll('.item .del').forEach(function (b) { b.disabled = v; });
+  }
+
+  function renderList(items) {
+    var list = $('#list');
+    list.innerHTML = '';
+    if (!items.length) {
+      var empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.textContent = '还没有自定义域名';
+      list.appendChild(empty);
+      return;
+    }
+    items.forEach(function (domain) {
+      var row = document.createElement('div');
+      row.className = 'item';
+      var dot = document.createElement('span');
+      dot.className = 'dot';
+      var name = document.createElement('span');
+      name.className = 'domain';
+      name.textContent = domain;
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'del';
+      del.textContent = '移除';
+      del.addEventListener('click', function () { removeDomain(domain); });
+      row.appendChild(dot);
+      row.appendChild(name);
+      row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+
+  function loadStatus() {
+    return sh(CTL + ' status').then(function (out) {
+      var map = {};
+      out.trim().split('\n').forEach(function (line) {
+        var i = line.indexOf('=');
+        if (i > 0) map[line.slice(0, i)] = line.slice(i + 1);
+      });
+      $('#statBase').textContent = map.base || '–';
+      $('#statCustom').textContent = map.custom || '–';
+      $('#statTotal').textContent = map.total || '–';
+      var effective = map.effective === '1';
+      var pill = $('#mountPill');
+      pill.textContent = effective ? '已生效' : '待重启挂载';
+      pill.className = 'pill ' + (effective ? 'ok' : 'warn');
+      return map;
+    });
+  }
+
+  function loadList() {
+    return sh(CTL + ' list').then(function (out) {
+      var items = out.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+      renderList(items);
+      return items;
+    });
+  }
+
+  function refresh() {
+    if (!hasKsu()) return Promise.resolve();
+    return Promise.all([loadStatus(), loadList()]).catch(function (e) {
+      toast(e.message, true);
+    });
+  }
+
+  function addDomain(domain) {
+    if (busy) return;
+    var d = normalizeDomain(domain);
+    if (!validDomain(d)) { toast('域名格式不正确', true); $('#domainInput').focus(); return; }
+    setBusy(true);
+    sh(CTL + " add '" + d + "'").then(function (out) {
+      toast(out.trim() === 'exists' ? '该域名已在列表中' : '已添加并生效');
+      $('#domainInput').value = '';
+      return refresh();
+    }).catch(function (e) {
+      toast(e.message, true);
+    }).then(function () {
+      setBusy(false);
+    });
+  }
+
+  function removeDomain(domain) {
+    if (busy) return;
+    if (!validDomain(domain)) { toast('域名无效', true); return; }
+    setBusy(true);
+    sh(CTL + " remove '" + domain + "'").then(function () {
+      toast('已移除');
+      return refresh();
+    }).catch(function (e) {
+      toast(e.message, true);
+    }).then(function () {
+      setBusy(false);
+    });
+  }
+
+  function clearCustom() {
+    if (busy) return;
+    if (!window.confirm('清空所有自定义域名？')) return;
+    setBusy(true);
+    sh(CTL + ' clear').then(function () {
+      toast('已清空');
+      return refresh();
+    }).catch(function (e) {
+      toast(e.message, true);
+    }).then(function () {
+      setBusy(false);
+    });
+  }
+
+  function init() {
+    $('#addForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      addDomain($('#domainInput').value);
+    });
+    $('#refreshBtn').addEventListener('click', function () { refresh(); toast('已刷新'); });
+    $('#clearBtn').addEventListener('click', clearCustom);
+
+    if (!hasKsu()) {
+      $('#envBadge').textContent = '预览模式';
+      $('#envBadge').className = 'badge bad';
+      $('#banner').classList.remove('hidden');
+      $('#banner').textContent = '未检测到 Root 管理器 WebUI 环境。请在 KernelSU / SukiSU 管理器的模块页打开此界面。';
+      $('#mountPill').textContent = '不可用';
+      $('#mountPill').className = 'pill warn';
+      renderList([]);
+      setBusy(true);
+      return;
+    }
+
+    $('#envBadge').textContent = '已连接';
+    $('#envBadge').className = 'badge ok';
+    refresh();
+  }
+
+  window.cfHosts = {
+    refresh: refresh,
+    addDomain: addDomain,
+    removeDomain: removeDomain,
+    clearCustom: clearCustom,
+    normalizeDomain: normalizeDomain,
+    validDomain: validDomain
+  };
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>

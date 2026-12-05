@@ -1,0 +1,162 @@
+# ============================================================
+# ClassFruit 隐私 Hosts v2.0.1  (Magisk / KernelSU / SukiSU systemless)
+# 主页：https://classfruit.cn
+# ------------------------------------------------------------
+# 屏蔽范围：
+#   1. 小米遥测 / 行为埋点
+#   2. 广告 SDK 与云控配置下发
+#   3. 反诈 / 风控 / 监控数据上传
+#   4. 运营商终端管理遥测
+#   5. 应用安装上报 / 云端扫描
+#   6. 安全中心云控接口
+# ------------------------------------------------------------
+# 修改：/data/adb/modules/classfruit_privacy_hosts/base.hosts
+# 自定义：WebUI → 自定义拦截（或改 /data/adb/classfruit_hosts/custom.txt）
+# 生效：重启。删除模块目录并重启 = 完全恢复。
+# 每个域名同时指向 IPv4 / IPv6 回环，防止应用走 IPv6 绕过。
+# ------------------------------------------------------------
+# 已知副作用：
+#   flash / fraud-detection  → 安全中心云扫描、NFC 门禁名单拉取失效
+#   antispam / api.sec       → 骚扰拦截库、云查杀规则不再更新
+#   eps.caict / gateway-papa → 紧急报警辅助失效（110/120 通话本身不受影响）
+#   detection-aigc           → AI 通话防诈云端检测失效
+# ============================================================
+
+127.0.0.1 localhost
+::1 localhost
+
+# ============ 1. 小米遥测 / 行为埋点 ============
+127.0.0.1 data.mistat.xiaomi.com
+::1 data.mistat.xiaomi.com
+127.0.0.1 data.mistat.intl.xiaomi.com
+::1 data.mistat.intl.xiaomi.com
+127.0.0.1 tracking.miui.com
+::1 tracking.miui.com
+127.0.0.1 tracking.intl.miui.com
+::1 tracking.intl.miui.com
+127.0.0.1 om.tracking.miui.com
+::1 om.tracking.miui.com
+127.0.0.1 metok.sys.miui.com
+::1 metok.sys.miui.com
+127.0.0.1 mazu.sec.miui.com
+::1 mazu.sec.miui.com
+# HyperOS 事件日志后台上传（misight root 守护进程）
+127.0.0.1 event-log.cnbj1.mi-fds.com
+::1 event-log.cnbj1.mi-fds.com
+
+# ============ 2. 广告 SDK / 云控配置下发 ============
+127.0.0.1 ad.xiaomi.com
+::1 ad.xiaomi.com
+127.0.0.1 ad1.xiaomi.com
+::1 ad1.xiaomi.com
+127.0.0.1 ad.mi.com
+::1 ad.mi.com
+127.0.0.1 api.ad.xiaomi.com
+::1 api.ad.xiaomi.com
+127.0.0.1 sdkconfig.ad.xiaomi.com
+::1 sdkconfig.ad.xiaomi.com
+# 广告曝光 / 点击监测上报
+127.0.0.1 monitor-check.ad.xiaomi.com
+::1 monitor-check.ad.xiaomi.com
+127.0.0.1 adv.sec.miui.com
+::1 adv.sec.miui.com
+127.0.0.1 site.e.mi.com
+::1 site.e.mi.com
+127.0.0.1 e.ad.xiaomi.com
+::1 e.ad.xiaomi.com
+127.0.0.1 ssp.ad.xiaomi.com
+::1 ssp.ad.xiaomi.com
+
+# ============ 3. 反诈 / 风控 / 监控数据上传 ============
+# NFC 门禁名单下发域（GuardProvider 反诈上报也走此域）
+127.0.0.1 fraud-detection.engine.miui.com
+::1 fraud-detection.engine.miui.com
+# AI 通话防诈：屏幕 / 视频 / 音频上传（com.miui.guardprovider）
+127.0.0.1 detection-aigc.engine.miui.com
+::1 detection-aigc.engine.miui.com
+# 安全中心通用接口：已安装应用列表上报、垃圾清理规则等
+127.0.0.1 flash.sec.miui.com
+::1 flash.sec.miui.com
+# 骚扰 / 反垃圾云端接口
+127.0.0.1 antispam.sec.miui.com
+::1 antispam.sec.miui.com
+# 中国信通院统一反诈接口（110/120 紧急报警辅助）
+127.0.0.1 eps.caict.ac.cn
+::1 eps.caict.ac.cn
+# 第三方风控网关（紧急报警辅助，AES 加密上报）
+127.0.0.1 gateway-papa.cloud.weizhi.com
+::1 gateway-papa.cloud.weizhi.com
+
+# ============ 4. 运营商终端管理遥测 ============
+# 联通 SystemHelper
+127.0.0.1 dm.wo.com.cn
+::1 dm.wo.com.cn
+127.0.0.1 dmp.wo.com.cn
+::1 dmp.wo.com.cn
+# 移动 DM 客户端（com.miui.dmregservice）
+127.0.0.1 a.fxltsbl.com
+::1 a.fxltsbl.com
+127.0.0.1 b.fxltsbl.com
+::1 b.fxltsbl.com
+127.0.0.1 m.fxltsbl.com
+::1 m.fxltsbl.com
+127.0.0.1 auc.fxltsbl.com
+::1 auc.fxltsbl.com
+# 电信自动注册 / 终端上报
+127.0.0.1 zzhc.vnet.cn
+::1 zzhc.vnet.cn
+127.0.0.1 typdm.tydevice.com
+::1 typdm.tydevice.com
+
+# ============ 5. 应用安装上报 / 云端扫描 ============
+# 安装器把包名 / 版本 / MD5 / 签名上报云端
+127.0.0.1 api.installer.xiaomi.com
+::1 api.installer.xiaomi.com
+127.0.0.1 virus-engine.sec.miui.com
+::1 virus-engine.sec.miui.com
+127.0.0.1 t1.a.market.xiaomi.com
+::1 t1.a.market.xiaomi.com
+127.0.0.1 t5.a.market.xiaomi.com
+::1 t5.a.market.xiaomi.com
+# AVL / 安天云查杀链路
+127.0.0.1 update.avlyun.sec.miui.com
+::1 update.avlyun.sec.miui.com
+127.0.0.1 log.avlyun.sec.intl.miui.com
+::1 log.avlyun.sec.intl.miui.com
+127.0.0.1 logupdate.avlyun.sec.miui.com
+::1 logupdate.avlyun.sec.miui.com
+127.0.0.1 ixav-cse.avlyun.com
+::1 ixav-cse.avlyun.com
+127.0.0.1 miui-fxcse.avlyun.com
+::1 miui-fxcse.avlyun.com
+127.0.0.1 sdkconf.avlyun.com
+::1 sdkconf.avlyun.com
+127.0.0.1 miav-cse.avlyun.com
+::1 miav-cse.avlyun.com
+127.0.0.1 etl-xlmc-ssl.sandai.net
+::1 etl-xlmc-ssl.sandai.net
+127.0.0.1 xlmc.sec.miui.com
+::1 xlmc.sec.miui.com
+
+# ============ 6. 安全中心云控接口（按需） ============
+# 屏蔽后：骚扰拦截库、云查杀规则不再更新；日常拦截仍用本地库
+127.0.0.1 api.sec.miui.com
+::1 api.sec.miui.com
+127.0.0.1 api.miui.security.xiaomi.com
+::1 api.miui.security.xiaomi.com
+
+# ============ 可选：默认不启用 ============
+# 小米云服务（启用会失去联系人 / 相册同步、查找设备）
+#127.0.0.1 micloud.xiaomi.net
+#::1 micloud.xiaomi.net
+#127.0.0.1 api.micloud.xiaomi.net
+#::1 api.micloud.xiaomi.net
+#127.0.0.1 contactapi.micloud.xiaomi.net
+#::1 contactapi.micloud.xiaomi.net
+# 小米推送（启用会失去第三方 App 推送）
+#127.0.0.1 api.push.xiaomi.com
+#::1 api.push.xiaomi.com
+#127.0.0.1 register.xmpush.xiaomi.com
+#::1 register.xmpush.xiaomi.com
+#127.0.0.1 file.xmpush.xiaomi.com
+#::1 file.xmpush.xiaomi.com

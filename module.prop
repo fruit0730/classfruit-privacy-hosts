@@ -1,0 +1,6 @@
+id=classfruit_privacy_hosts
+name=ClassFruit 隐私 Hosts
+version=v2.0.1
+versionCode=4
+author=ClassFruit · classfruit.cn
+description=小米/HyperOS 隐私 Hosts：屏蔽云控、遥测、反诈/风控上报与运营商遥测；WebUI 自定义域名。https://classfruit.cn
